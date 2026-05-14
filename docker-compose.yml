@@ -1,0 +1,18 @@
+services:
+  producer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: npm run start:producer:prod
+    ports:
+      - "50051:50051"
+
+  consumer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: npm run start:consumer:prod
+    environment:
+      PRODUCER_GRPC_URL: producer:50051
+    depends_on:
+      - producer
