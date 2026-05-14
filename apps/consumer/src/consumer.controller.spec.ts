@@ -8,15 +8,18 @@ describe('ConsumerController', () => {
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
       controllers: [ConsumerController],
-      providers: [ConsumerService],
+      providers: [
+        {
+          provide: ConsumerService,
+          useValue: {},
+        },
+      ],
     }).compile();
 
     consumerController = app.get<ConsumerController>(ConsumerController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(consumerController.getHello()).toBe('Hello World!');
-    });
+  it('should be defined', () => {
+    expect(consumerController).toBeDefined();
   });
 });

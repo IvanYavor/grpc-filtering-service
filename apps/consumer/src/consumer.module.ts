@@ -1,19 +1,32 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ClientsModule, Transport } from '@nestjs/microservices';
-import { join } from 'path';
 import { ConsumerService } from './consumer.service';
+import { defaultUsersProtoPath } from './users-proto.path';
 
 @Module({
   imports: [
-    ClientsModule.register([
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    ClientsModule.registerAsync([
       {
         name: 'USER_PACKAGE',
-        transport: Transport.GRPC,
-        options: {
-          package: 'users',
-          protoPath: join(process.cwd(), 'libs/proto/src/users.proto'),
-          url: process.env.PRODUCER_GRPC_URL || 'localhost:50051',
-        },
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.GRPC,
+          options: {
+            package: 'users',
+            protoPath:
+              configService.get<string>('USERS_PROTO_PATH') ??
+              defaultUsersProtoPath(),
+            url: configService.get<string>(
+              'PRODUCER_GRPC_URL',
+              'localhost:50051',
+            ),
+          },
+        }),
       },
     ]),
   ],

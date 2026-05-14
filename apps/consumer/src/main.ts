@@ -8,4 +8,7 @@ async function bootstrap() {
   console.log('Consumer app running on port 3001');
 }
 
-bootstrap();
+bootstrap().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});
